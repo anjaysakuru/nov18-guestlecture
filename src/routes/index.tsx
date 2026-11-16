@@ -125,7 +125,6 @@ function Deck() {
         </div>
         <div className="flex gap-1">
           <button className="rounded px-3 py-1 hover:bg-secondary" onClick={() => document.documentElement.requestFullscreen?.()}>Present</button>
-          <a className="rounded px-3 py-1 hover:bg-secondary" href="/?print" target="_blank" rel="noreferrer">Export PDF</a>
         </div>
       </div>
     </div>

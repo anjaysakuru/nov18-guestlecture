@@ -66,8 +66,8 @@ npm run preview   # Preview the production build locally
 
 - Use the on-screen arrows or the left/right arrow keys to navigate.
 - Select **Present** to enter fullscreen.
-- Select **Export PDF** to open the print view, then choose **Save as PDF** in
-  your browser's print dialog.
+- To print or save a PDF, add `?print` to the presentation URL and choose
+  **Save as PDF** in your browser's print dialog.
 
 ## Lovable sync
 
