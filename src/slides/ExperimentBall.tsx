@@ -6,7 +6,7 @@ function One({ b, fallback }: { b: Ball | undefined; fallback: Ball }) {
   const p = b ?? { ...fallback, hidden: true };
   return (
     <div
-      className={`xp-ball ${p.dim ? "xp-ball-dim" : ""} ${p.hidden ? "xp-ball-hidden" : ""}`}
+      className={`xp-ball ${p.hidden ? "xp-ball-hidden" : ""}`}
       style={{ transform: `translate(${p.x - BASE / 2}px, ${p.y - BASE / 2}px) scale(${p.s / BASE})` }}
       aria-hidden
     >

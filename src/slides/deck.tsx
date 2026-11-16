@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Position of the signature "experiment ball" in 1920x1080 slide space (center x/y, diameter s). */
-export type Ball = { x: number; y: number; s: number; dim?: boolean; hidden?: boolean };
+export type Ball = { x: number; y: number; s: number; hidden?: boolean };
 /** Up to three balls per step: the main ball plus two that split off and merge back. */
 export type BallStep = [Ball, Ball?, Ball?];
 
@@ -137,7 +137,7 @@ export const slides: Slide[] = [
     title: "Why experiment",
     steps: 2,
     balls: [
-      [{ x: 1020, y: 360, s: 150, dim: true }],
+      [{ x: 1020, y: 360, s: 150 }],
       [{ x: 940, y: 900, s: 130 }],
     ],
     render: (n, step) => (
@@ -165,7 +165,7 @@ export const slides: Slide[] = [
     steps: 4,
     balls: [0, 1, 2, 3].map((k) => {
       if (k === 0) return [{ x: 960, y: 640, s: 320 }, { x: 960, y: 640, s: 320, hidden: true }, { x: 960, y: 640, s: 320, hidden: true }] as BallStep;
-      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 285, s: 70, dim: true, hidden: i >= k });
+      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 285, s: 70, hidden: i >= k });
       return [at(0), at(1), at(2)] as BallStep;
     }),
     render: (n, step) => (
@@ -273,7 +273,7 @@ export const slides: Slide[] = [
     steps: 5,
     balls: [
       [{ x: 1500, y: 800, s: 260 }],
-      ...LESSON.map((p) => [{ ...p, s: 120, dim: true }] as BallStep),
+      ...LESSON.map((p) => [{ ...p, s: 120 }] as BallStep),
     ],
     render: (n, step) => (
       <Frame n={n}>
