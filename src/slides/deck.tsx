@@ -1,5 +1,17 @@
 import type { ReactNode } from "react";
 
+/** Position of the signature "experiment ball" in 1920x1080 slide space (center x/y, diameter s). */
+export type Ball = { x: number; y: number; s: number; dim?: boolean; hidden?: boolean };
+/** Up to three balls per step: the main ball plus two that split off and merge back. */
+export type BallStep = [Ball, Ball?, Ball?];
+
+export type Slide = {
+  title: string;
+  steps: number;
+  balls: BallStep[]; // one entry per step
+  render: (n: number, step: number) => ReactNode;
+};
+
 function Frame({ n, children, grid = false }: { n: number; children: ReactNode; grid?: boolean }) {
   return (
     <div className={`slide-content ${grid ? "slide-grid-bg" : ""}`}>
@@ -15,11 +27,18 @@ function Frame({ n, children, grid = false }: { n: number; children: ReactNode; 
   );
 }
 
+/** Step reveal: fades/slides in once the current step reaches `at`. */
+function R({ at, step, children, className = "" }: { at: number; step: number; children: ReactNode; className?: string }) {
+  return <div className={`reveal ${step >= at ? "reveal-on" : ""} ${className}`}>{children}</div>;
+}
+
 function Kicker({ children }: { children: ReactNode }) {
   return <p className="slide-kicker text-primary">{children}</p>;
 }
 
-function Story({ n, k, title, did, learned, result, skill }: { n: number; k: string; title: string; did: string; learned: string; result: string; skill: string }) {
+const ROW_Y = [373, 536, 702];
+
+function Story({ n, step, k, title, did, learned, result, skill }: { n: number; step: number; k: string; title: string; did: string; learned: string; result: string; skill: string }) {
   return (
     <Frame n={n}>
       <div className="flex h-full gap-[100px]">
@@ -32,12 +51,14 @@ function Story({ n, k, title, did, learned, result, skill }: { n: number; k: str
         </div>
         <div className="flex flex-1 flex-col justify-center gap-10">
           {[["The experiment", did], ["What surprised us", learned], ["What it changed", result]].map(([h, t], i) => (
-            <div key={h} className="flex gap-8 border-l-[6px] border-primary/40 pl-8 first:border-primary">
-              <div>
-                <p className="slide-caption font-semibold uppercase tracking-[.15em] text-muted-foreground">{i + 1}. {h}</p>
-                <p className="slide-body mt-2 max-w-[900px]">{t}</p>
+            <R key={h} at={i + 1} step={step}>
+              <div className={`flex gap-8 border-l-[6px] pl-8 ${step === i + 1 ? "border-primary" : "border-primary/40"}`}>
+                <div>
+                  <p className="slide-caption font-semibold uppercase tracking-[.15em] text-muted-foreground">{i + 1}. {h}</p>
+                  <p className="slide-body mt-2 max-w-[900px]">{t}</p>
+                </div>
               </div>
-            </div>
+            </R>
           ))}
         </div>
       </div>
@@ -45,15 +66,33 @@ function Story({ n, k, title, did, learned, result, skill }: { n: number; k: str
   );
 }
 
-export const slides: { title: string; render: (n: number) => ReactNode }[] = [
+const storyBalls: BallStep[] = [
+  [{ x: 560, y: 760, s: 220 }],
+  [{ x: 863, y: ROW_Y[0]!, s: 64 }],
+  [{ x: 863, y: ROW_Y[1]!, s: 64 }],
+  [{ x: 863, y: ROW_Y[2]!, s: 64 }],
+];
+
+const CARD_X = [387, 960, 1533];
+const LESSON = [
+  { x: 141, y: 285 },
+  { x: 1032, y: 285 },
+  { x: 141, y: 497 },
+  { x: 1032, y: 497 },
+];
+const PILL_X = [298, 683, 1122];
+
+export const slides: Slide[] = [
   {
     title: "Title",
+    steps: 1,
+    balls: [[{ x: 1460, y: 560, s: 560 }]],
     render: (n) => (
       <Frame n={n} grid>
         <div className="flex h-full flex-col justify-center">
           <Kicker>Management, Leadership & Communication in Sport</Kicker>
           <h1 className="slide-title-lg mt-8">The World Is<br />Your <span className="text-primary">Lab</span></h1>
-          <p className="slide-subtitle mt-10 max-w-[1100px] text-muted-foreground">Experimenting as a discovery skill — notes from building an NIL marketplace</p>
+          <p className="slide-subtitle mt-10 max-w-[1000px] text-muted-foreground">Experimenting as a discovery skill — notes from building an NIL marketplace</p>
           <p className="slide-body mt-16"><span className="font-semibold">Anjay Sakuru</span> <span className="text-muted-foreground">· Founder & CTO, CollegiateX</span></p>
         </div>
       </Frame>
@@ -61,25 +100,40 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Why experiment",
-    render: (n) => (
+    steps: 2,
+    balls: [
+      [{ x: 1020, y: 360, s: 150, dim: true }],
+      [{ x: 940, y: 900, s: 130 }],
+    ],
+    render: (n, step) => (
       <Frame n={n}>
         <div className="grid h-full grid-cols-2 items-center gap-[120px]">
           <div>
             <Kicker>Why experiment?</Kicker>
             <p className="slide-title-sm mt-8">Questioning, observing & networking tell you <span className="text-muted-foreground">what was</span> and <span className="text-muted-foreground">what is.</span></p>
-            <p className="slide-title-sm mt-10 text-primary">Experiments tell you what might work.</p>
+            <R at={1} step={step}>
+              <p className="slide-title-sm mt-10 text-primary">Experiments tell you what might work.</p>
+            </R>
           </div>
-          <blockquote className="rounded-2xl bg-card p-16">
-            <p className="slide-body-lg italic">“The only way to know how a complex system will behave — after you modify it — is to modify it and see how it behaves.”</p>
-            <p className="slide-caption mt-8 text-muted-foreground">— George Box, statistician</p>
-          </blockquote>
+          <R at={1} step={step}>
+            <blockquote className="rounded-2xl bg-card p-16">
+              <p className="slide-body-lg italic">“The only way to know how a complex system will behave — after you modify it — is to modify it and see how it behaves.”</p>
+              <p className="slide-caption mt-8 text-muted-foreground">— George Box, statistician</p>
+            </blockquote>
+          </R>
         </div>
       </Frame>
     ),
   },
   {
     title: "Three ways",
-    render: (n) => (
+    steps: 4,
+    balls: [0, 1, 2, 3].map((k) => {
+      if (k === 0) return [{ x: 960, y: 640, s: 320 }, { x: 960, y: 640, s: 320, hidden: true }, { x: 960, y: 640, s: 320, hidden: true }] as BallStep;
+      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 380, s: 110, hidden: i >= k });
+      return [at(0), at(1), at(2)] as BallStep;
+    }),
+    render: (n, step) => (
       <Frame n={n}>
         <Kicker>The reading · Three ways innovators experiment</Kicker>
         <div className="mt-16 grid grid-cols-3 gap-10">
@@ -87,12 +141,14 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
             ["01", "Try new experiences", "Step outside your world — new places, industries, people and skills."],
             ["02", "Take things apart", "Physically or intellectually. Break a product, process or idea into pieces."],
             ["03", "Pilots & prototypes", "Test the idea small, in the real world, before you bet big."],
-          ].map(([num, h, t]) => (
-            <div key={num} className="flex min-h-[520px] flex-col rounded-2xl border-2 border-border bg-card p-12">
-              <span className="slide-stat text-primary">{num}</span>
-              <h3 className="slide-subtitle mt-10 font-semibold">{h}</h3>
-              <p className="slide-body mt-6 text-muted-foreground">{t}</p>
-            </div>
+          ].map(([num, h, t], i) => (
+            <R key={num} at={i + 1} step={step}>
+              <div className="flex min-h-[520px] flex-col rounded-2xl border-2 border-border bg-card p-12">
+                <span className="slide-stat text-primary">{num}</span>
+                <h3 className="slide-subtitle mt-10 font-semibold">{h}</h3>
+                <p className="slide-body mt-6 text-muted-foreground">{t}</p>
+              </div>
+            </R>
           ))}
         </div>
       </Frame>
@@ -100,20 +156,29 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Context",
-    render: (n) => (
+    steps: 2,
+    balls: [
+      [{ x: 1640, y: 250, s: 160 }],
+      [{ x: 1600, y: 780, s: 240 }],
+    ],
+    render: (n, step) => (
       <Frame n={n} grid>
         <div className="flex h-full flex-col justify-center">
           <Kicker>My lab</Kicker>
           <h2 className="slide-title mt-8 max-w-[1500px]">CollegiateX connects college athletes with <span className="text-primary">macro, micro & nano</span> influence to regional brands.</h2>
-          <p className="slide-body-lg mt-12 max-w-[1200px] text-muted-foreground">A brand-new market (NIL) means no playbook. Three small experiments from our early days:</p>
+          <R at={1} step={step}>
+            <p className="slide-body-lg mt-12 max-w-[1150px] text-muted-foreground">A brand-new market (NIL) means no playbook. Three small experiments from our early days:</p>
+          </R>
         </div>
       </Frame>
     ),
   },
   {
     title: "Story 1",
-    render: (n) => (
-      <Story n={n} k="Story 1" title="Auditing athletes' socials" skill="Taking things apart"
+    steps: 4,
+    balls: storyBalls,
+    render: (n, step) => (
+      <Story n={n} step={step} k="Story 1" title="Auditing athletes' socials" skill="Taking things apart"
         did="To find athletes for early deals, we logged followers, total posts, posting frequency, public vs. private accounts."
         learned="Many athletes had a very weak social presence — the talent was there, the audience wasn't."
         result="A new idea: NILab (Name & Image Lab), an NIL education service." />
@@ -121,8 +186,10 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Story 2",
-    render: (n) => (
-      <Story n={n} k="Story 2" title="Hand-holding pilot deals" skill="Pilots & prototypes"
+    steps: 4,
+    balls: storyBalls,
+    render: (n, step) => (
+      <Story n={n} step={step} k="Story 2" title="Hand-holding pilot deals" skill="Pilots & prototypes"
         did="We hand-managed a few ~2-month brand–athlete deals and tracked how the content performed."
         learned="Repeating similar content killed engagement — later posts needed paid boosts to be seen."
         result="A working understanding of social algorithms, learned in the field, not in a deck." />
@@ -130,8 +197,10 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Story 3",
-    render: (n) => (
-      <Story n={n} k="Story 3" title="Borrowing other people's experience" skill="Trying new experiences"
+    steps: 4,
+    balls: storyBalls,
+    render: (n, step) => (
+      <Story n={n} step={step} k="Story 3" title="Borrowing other people's experience" skill="Trying new experiences"
         did="We set up calls between our founding team and IU alumni with sales and marketing backgrounds."
         learned="Outsiders quickly spotted the visible basics we'd overlooked — algorithms, how to pitch athletes."
         result="Cheap, fast learning that shaped how we sell CollegiateX to student-athletes." />
@@ -139,7 +208,12 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Lessons",
-    render: (n) => (
+    steps: 5,
+    balls: [
+      [{ x: 1500, y: 800, s: 260 }],
+      ...LESSON.map((p) => [{ ...p, s: 120, dim: true }] as BallStep),
+    ],
+    render: (n, step) => (
       <Frame n={n}>
         <Kicker>What I'd tell my earlier self</Kicker>
         <div className="mt-14 grid grid-cols-2 gap-x-[100px] gap-y-14">
@@ -149,13 +223,15 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
             ["Failure is data", "PayPal began as a PalmPilot app. The pivot was the experiment paying off."],
             ["Write it down", "Documenting results is what turns activity into learning."],
           ].map(([h, t], i) => (
-            <div key={h} className="flex gap-8">
-              <span className="slide-title text-highlight">{i + 1}</span>
-              <div>
-                <h3 className="slide-subtitle font-semibold">{h}</h3>
-                <p className="slide-body mt-3 text-muted-foreground">{t}</p>
+            <R key={h} at={i + 1} step={step}>
+              <div className="flex gap-8">
+                <span className="slide-title w-[44px] text-center text-highlight">{i + 1}</span>
+                <div>
+                  <h3 className="slide-subtitle font-semibold">{h}</h3>
+                  <p className="slide-body mt-3 text-muted-foreground">{t}</p>
+                </div>
               </div>
-            </div>
+            </R>
           ))}
         </div>
       </Frame>
@@ -163,14 +239,21 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Your turn",
-    render: (n) => (
+    steps: 4,
+    balls: [
+      [{ x: 1640, y: 200, s: 180 }],
+      ...PILL_X.map((x) => [{ x, y: 708, s: 50 }] as BallStep),
+    ],
+    render: (n, step) => (
       <Frame n={n} grid>
         <div className="flex h-full flex-col justify-center">
           <Kicker>Your turn · 3 minutes with a neighbor</Kicker>
           <h2 className="slide-title mt-8 max-w-[1500px]">Pick a sport org you care about. Design one experiment you could run <span className="text-primary">next week</span> for under $100.</h2>
           <div className="mt-14 flex gap-6">
-            {["What's your “what if?”", "What will you measure?", "What would surprise you?"].map((q) => (
-              <span key={q} className="rounded-full bg-secondary px-8 py-4 slide-body">{q}</span>
+            {["What's your “what if?”", "What will you measure?", "What would surprise you?"].map((q, i) => (
+              <R key={q} at={i + 1} step={step}>
+                <span className="block rounded-full bg-secondary px-8 py-4 slide-body">{q}</span>
+              </R>
             ))}
           </div>
         </div>
@@ -179,10 +262,12 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
   },
   {
     title: "Thank you",
+    steps: 1,
+    balls: [[{ x: 1480, y: 560, s: 480 }]],
     render: (n) => (
       <Frame n={n}>
         <div className="flex h-full flex-col items-start justify-center">
-          <p className="slide-body-lg italic text-muted-foreground">“I haven't failed… I've just found 10,000 ways that will not work.” — Thomas Edison</p>
+          <p className="slide-body-lg max-w-[1100px] italic text-muted-foreground">“I haven't failed… I've just found 10,000 ways that will not work.” — Thomas Edison</p>
           <h2 className="slide-title-lg mt-12">Questions<span className="text-primary">?</span></h2>
           <p className="slide-body mt-12">Anjay Sakuru · Founder & CTO, CollegiateX</p>
         </div>
@@ -192,3 +277,16 @@ export const slides: { title: string; render: (n: number) => ReactNode }[] = [
 ];
 
 export const TOTAL = slides.length;
+
+/** Next/previous (slide, step) position; slides are 1-based, steps 0-based. */
+export function advance(slide: number, step: number, dir: 1 | -1): { slide: number; step: number } {
+  const steps = slides[slide - 1]?.steps ?? 1;
+  if (dir === 1) {
+    if (step < steps - 1) return { slide, step: step + 1 };
+    if (slide < TOTAL) return { slide: slide + 1, step: 0 };
+    return { slide, step };
+  }
+  if (step > 0) return { slide, step: step - 1 };
+  if (slide > 1) return { slide: slide - 1, step: (slides[slide - 2]?.steps ?? 1) - 1 };
+  return { slide, step };
+}

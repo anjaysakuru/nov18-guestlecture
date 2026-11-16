@@ -191,3 +191,29 @@ body { font-family: var(--font-sans); }
   @page { size: 1920px 1080px; margin: 0; }
   .print-slide { break-after: page; page-break-after: always; }
 }
+
+/* Signature "experiment ball" — glides between positions per slide step. */
+.xp-ball {
+  position: absolute; left: 0; top: 0; width: 200px; height: 200px;
+  border-radius: 9999px; transform-origin: center;
+  color: color-mix(in oklch, var(--ink) 55%, transparent);
+  background: radial-gradient(circle at 32% 28%, oklch(0.97 0.1 125), var(--primary) 45%, oklch(0.55 0.16 135) 100%);
+  box-shadow: 0 0 60px 10px color-mix(in oklch, var(--primary) 45%, transparent),
+              0 0 160px 40px color-mix(in oklch, var(--primary) 18%, transparent);
+  transition: transform 800ms cubic-bezier(.65,-0.1,.25,1.15), opacity 500ms ease, filter 500ms ease;
+}
+.xp-ball > svg { animation: xp-spin 18s linear infinite; }
+.xp-ball-dim { opacity: .35; }
+.xp-ball-hidden { opacity: 0; }
+@keyframes xp-spin { to { rotate: 360deg; } }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 500ms ease 150ms, transform 500ms ease 150ms; }
+.reveal-on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-ball, .xp-ball > svg, .reveal { transition: none; animation: none; }
+}
+.slide-enter { animation: slide-in 450ms ease both; }
+@keyframes slide-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slide-enter { animation: none; } }
+@media print { .reveal { opacity: 1; transform: none; transition: none; } .xp-ball { transition: none; } }
