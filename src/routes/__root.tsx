@@ -83,12 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Experimenting — Guest Lecture" },
       { name: "description", content: "Guest lecture on experimenting in sport business, by the Founder & CTO of CollegiateX." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Anjay Sakuru" },
       { property: "og:title", content: "Experimenting — Guest Lecture" },
       { property: "og:description", content: "Guest lecture on experimenting in sport business, by the Founder & CTO of CollegiateX." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -98,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon-experiment.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
