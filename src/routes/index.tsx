@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { slides, TOTAL } from "@/slides/deck";
 
-type Search = { slide?: number; print?: boolean };
+type Search = { slide?: number | undefined; print?: boolean | undefined };
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): Search => ({
