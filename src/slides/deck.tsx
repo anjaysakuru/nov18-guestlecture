@@ -38,7 +38,29 @@ function Kicker({ children }: { children: ReactNode }) {
 
 const ROW_Y = [373, 536, 702];
 
-function Story({ n, step, k, title, did, learned, result, skill }: { n: number; step: number; k: string; title: string; did: string; learned: string; result: string; skill: string }) {
+function Story({
+  n,
+  step,
+  k,
+  title,
+  did,
+  learned,
+  result,
+  skill,
+  image,
+  imageAlt,
+}: {
+  n: number;
+  step: number;
+  k: string;
+  title: string;
+  did: string;
+  learned: string;
+  result: string;
+  skill: string;
+  image: string;
+  imageAlt: string;
+}) {
   return (
     <Frame n={n}>
       <div className="flex h-full gap-[100px]">
@@ -46,6 +68,11 @@ function Story({ n, step, k, title, did, learned, result, skill }: { n: number; 
           <div>
             <Kicker>{k}</Kicker>
             <h2 className="slide-title mt-6">{title}</h2>
+            <img
+              src={image}
+              alt={imageAlt}
+              className="mt-8 h-[220px] w-full rounded-2xl object-cover"
+            />
           </div>
           <div className="inline-flex w-fit rounded-full border-2 border-highlight px-6 py-3 slide-chrome text-highlight">Skill: {skill}</div>
         </div>
@@ -86,14 +113,22 @@ export const slides: Slide[] = [
   {
     title: "Title",
     steps: 1,
-    balls: [[{ x: 1460, y: 560, s: 560 }]],
+    balls: [[{ x: 1600, y: 760, s: 220 }]],
     render: (n) => (
       <Frame n={n} grid>
-        <div className="flex h-full flex-col justify-center">
-          <Kicker>Management, Leadership & Communication in Sport</Kicker>
-          <h1 className="slide-title-lg mt-8">The World Is<br />Your <span className="text-primary">Lab</span></h1>
-          <p className="slide-subtitle mt-10 max-w-[1000px] text-muted-foreground">Experimenting as a discovery skill — notes from building an NIL marketplace</p>
-          <p className="slide-body mt-16"><span className="font-semibold">Anjay Sakuru</span> <span className="text-muted-foreground">· Founder & CTO, CollegiateX</span></p>
+        <div className="relative flex h-full items-center">
+          <img
+            src="/images/basketball-hoop.jpg"
+            alt="Basketball rising toward a hoop in a packed arena"
+            className="absolute right-0 top-[48px] h-[680px] w-[650px] rounded-[36px] object-cover"
+          />
+          <div className="absolute right-0 top-[48px] h-[680px] w-[650px] rounded-[36px] bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
+          <div className="relative z-10 max-w-[1050px]">
+            <Kicker>Management, Leadership & Communication in Sport</Kicker>
+            <h1 className="slide-title-lg mt-8">The World Is<br />Your <span className="text-primary">Lab</span></h1>
+            <p className="slide-subtitle mt-10 max-w-[1000px] text-muted-foreground">Experimenting as a discovery skill — notes from building an NIL marketplace</p>
+            <p className="slide-body mt-16"><span className="font-semibold">Anjay Sakuru</span> <span className="text-muted-foreground">· Founder & CTO, CollegiateX</span></p>
+          </div>
         </div>
       </Frame>
     ),
@@ -130,7 +165,7 @@ export const slides: Slide[] = [
     steps: 4,
     balls: [0, 1, 2, 3].map((k) => {
       if (k === 0) return [{ x: 960, y: 640, s: 320 }, { x: 960, y: 640, s: 320, hidden: true }, { x: 960, y: 640, s: 320, hidden: true }] as BallStep;
-      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 380, s: 110, hidden: i >= k });
+      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 285, s: 70, dim: true, hidden: i >= k });
       return [at(0), at(1), at(2)] as BallStep;
     }),
     render: (n, step) => (
@@ -138,15 +173,36 @@ export const slides: Slide[] = [
         <Kicker>The reading · Three ways innovators experiment</Kicker>
         <div className="mt-16 grid grid-cols-3 gap-10">
           {[
-            ["01", "Try new experiences", "Step outside your world — new places, industries, people and skills."],
-            ["02", "Take things apart", "Physically or intellectually. Break a product, process or idea into pieces."],
-            ["03", "Pilots & prototypes", "Test the idea small, in the real world, before you bet big."],
-          ].map(([num, h, t], i) => (
+            {
+              num: "01",
+              title: "Try new experiences",
+              description: "Step outside your world — new places, industries, people and skills.",
+              image: "/images/new-experiences.jpg",
+              imageAlt: "Hikers exploring a mountain trail",
+            },
+            {
+              num: "02",
+              title: "Take things apart",
+              description: "Physically or intellectually. Break a product, process or idea into pieces.",
+              image: "/images/social-phone.jpg",
+              imageAlt: "A person examining a smartphone",
+            },
+            {
+              num: "03",
+              title: "Pilots & prototypes",
+              description: "Test the idea small, in the real world, before you bet big.",
+              image: "/images/pilot-workshop.jpg",
+              imageAlt: "A team testing and discussing ideas with sticky notes",
+            },
+          ].map(({ num, title, description, image, imageAlt }, i) => (
             <R key={num} at={i + 1} step={step}>
-              <div className="flex min-h-[520px] flex-col rounded-2xl border-2 border-border bg-card p-12">
-                <span className="slide-stat text-primary">{num}</span>
-                <h3 className="slide-subtitle mt-10 font-semibold">{h}</h3>
-                <p className="slide-body mt-6 text-muted-foreground">{t}</p>
+              <div className="flex min-h-[600px] flex-col overflow-hidden rounded-2xl border-2 border-border bg-card">
+                <img src={image} alt={imageAlt} className="h-[220px] w-full object-cover" />
+                <div className="flex flex-1 flex-col p-10">
+                  <span className="font-display text-[120px] leading-[.8] text-primary">{num}</span>
+                  <h3 className="slide-subtitle mt-8 font-semibold">{title}</h3>
+                  <p className="slide-body mt-5 text-muted-foreground">{description}</p>
+                </div>
               </div>
             </R>
           ))}
@@ -179,6 +235,8 @@ export const slides: Slide[] = [
     balls: storyBalls,
     render: (n, step) => (
       <Story n={n} step={step} k="Story 1" title="Auditing athletes' socials" skill="Taking things apart"
+        image="/images/social-phone.jpg"
+        imageAlt="A person using a smartphone, representing athletes' social profiles"
         did="To find athletes for early deals, we logged followers, total posts, posting frequency, public vs. private accounts."
         learned="Many athletes had a very weak social presence — the talent was there, the audience wasn't."
         result="A new idea: NILab (Name & Image Lab), an NIL education service." />
@@ -190,6 +248,8 @@ export const slides: Slide[] = [
     balls: storyBalls,
     render: (n, step) => (
       <Story n={n} step={step} k="Story 2" title="Hand-holding pilot deals" skill="Pilots & prototypes"
+        image="/images/sport-arena.jpg"
+        imageAlt="A basketball arena during a game"
         did="We hand-managed a few ~2-month brand–athlete deals and tracked how the content performed."
         learned="Repeating similar content killed engagement — later posts needed paid boosts to be seen."
         result="A working understanding of social algorithms, learned in the field, not in a deck." />
@@ -201,6 +261,8 @@ export const slides: Slide[] = [
     balls: storyBalls,
     render: (n, step) => (
       <Story n={n} step={step} k="Story 3" title="Borrowing other people's experience" skill="Trying new experiences"
+        image="/images/team-discussion.jpg"
+        imageAlt="A small team working together around a table"
         did="We set up calls between our founding team and IU alumni with sales and marketing backgrounds."
         learned="Outsiders quickly spotted the visible basics we'd overlooked — algorithms, how to pitch athletes."
         result="Cheap, fast learning that shaped how we sell CollegiateX to student-athletes." />

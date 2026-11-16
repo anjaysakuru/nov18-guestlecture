@@ -41,8 +41,12 @@ use. Changes to source files appear in the browser as you work.
 | Presentation navigation, scaling, and PDF/print view | [`src/routes/index.tsx`](./src/routes/index.tsx) |
 | Experiment-ball visuals | [`src/slides/ExperimentBall.tsx`](./src/slides/ExperimentBall.tsx) |
 | Global styles and slide typography | [`src/styles.css`](./src/styles.css) |
+| Presentation photos | [`public/images/`](./public/images/) |
 | Shared UI components | [`src/components/ui/`](./src/components/ui/) |
 | Tests | [`src/test/`](./src/test/) |
+
+Presentation photos are stored locally so they remain available without a
+runtime image request; they are sourced from [Unsplash](https://unsplash.com/license).
 
 The main presentation route is `/`. Route files use TanStack Start's
 file-based routing; generated files such as `src/routeTree.gen.ts` should not
