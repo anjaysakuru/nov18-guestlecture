@@ -101,6 +101,7 @@ const storyBalls: BallStep[] = [
 ];
 
 const CARD_X = [387, 960, 1533];
+const SKILL_X = [389, 960, 1531];
 const LESSON = [
   { x: 141, y: 285 },
   { x: 1032, y: 285 },
@@ -291,6 +292,70 @@ export const slides: Slide[] = [
                 <div>
                   <h3 className="slide-subtitle font-semibold">{h}</h3>
                   <p className="slide-body mt-3 text-muted-foreground">{t}</p>
+                </div>
+              </div>
+            </R>
+          ))}
+        </div>
+      </Frame>
+    ),
+  },
+  {
+    title: "The Founder's Toolkit",
+    steps: 4,
+    balls: [
+      [
+        { x: 960, y: 640, s: 260 },
+        { x: 960, y: 640, s: 260, hidden: true },
+        { x: 960, y: 640, s: 260, hidden: true },
+      ],
+      ...SKILL_X.map((x) => [{ x, y: 520, s: 90 }] as BallStep),
+    ],
+    render: (n, step) => (
+      <Frame n={n}>
+        <Kicker>Beyond the experiments · Skills for any venture</Kicker>
+        <h2 className="slide-title-sm mt-5">The Founder's Toolkit</h2>
+        <p className="slide-subtitle mt-2 text-muted-foreground">Leading Through Uncertainty</p>
+        <p className="slide-body mt-4">
+          Experiments happen with people. These habits help any team build through uncertainty.
+        </p>
+        <div className="mt-8 grid grid-cols-3 gap-8">
+          {[
+            {
+              title: "Management",
+              lesson: "Align on outcomes—not tasks.",
+              detail: "Name the problem, this week's success, and guardrails—then trust the team to choose how.",
+              image: "/images/founder-management.svg",
+              imageAlt: "A path with milestones leading toward a target",
+            },
+            {
+              title: "Leadership",
+              lesson: "Keep the person separate from the hypothesis.",
+              detail: "Treat decisions as hypotheses. Make it safe to test and to be wrong.",
+              image: "/images/founder-leadership.svg",
+              imageAlt: "Two teammates discussing a hypothesis card",
+            },
+            {
+              title: "Communication",
+              lesson: "Translate features into value.",
+              detail: "What do they gain? How much effort? What's the next step?",
+              image: "/images/founder-communication.svg",
+              imageAlt: "A speech bubble with a clear message and next step",
+            },
+          ].map(({ title, lesson, detail, image, imageAlt }, i) => (
+            <R key={title} at={i + 1} step={step}>
+              <div className="flex h-[530px] flex-col overflow-hidden rounded-2xl border-2 border-border bg-card">
+                <img
+                  src={image}
+                  alt={imageAlt}
+                  className="h-[180px] w-full object-cover"
+                />
+                <div className="flex flex-1 flex-col p-7">
+                  <p className="slide-caption font-semibold uppercase tracking-[.15em] text-primary">
+                    {title}
+                  </p>
+                  <h3 className="slide-body-lg mt-4 font-semibold">{lesson}</h3>
+                  <p className="slide-body mt-4 text-muted-foreground">{detail}</p>
                 </div>
               </div>
             </R>
