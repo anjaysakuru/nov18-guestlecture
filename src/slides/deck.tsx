@@ -103,12 +103,12 @@ const storyBalls: BallStep[] = [
 const CARD_X = [387, 960, 1533];
 const SKILL_X = [389, 960, 1531];
 const LESSON = [
-  { x: 141, y: 285 },
-  { x: 1032, y: 285 },
-  { x: 141, y: 497 },
-  { x: 1032, y: 497 },
+  { x: 72, y: 285 },
+  { x: 963, y: 285 },
+  { x: 72, y: 497 },
+  { x: 963, y: 497 },
 ];
-const PILL_X = [298, 683, 1122];
+const ACTIVITY_X = [620, 1188, 1755];
 
 export const slides: Slide[] = [
   {
@@ -136,10 +136,11 @@ export const slides: Slide[] = [
   },
   {
     title: "Why experiment",
-    steps: 2,
+    steps: 3,
     balls: [
       [{ x: 1020, y: 360, s: 150 }],
-      [{ x: 940, y: 900, s: 130 }],
+      [{ x: 72, y: 710, s: 60 }],
+      [{ x: 1745, y: 740, s: 56 }],
     ],
     render: (n, step) => (
       <Frame n={n}>
@@ -151,10 +152,17 @@ export const slides: Slide[] = [
               <p className="slide-title-sm mt-10 text-primary">Experiments tell you what might work.</p>
             </R>
           </div>
-          <R at={1} step={step}>
-            <blockquote className="rounded-2xl bg-card p-16">
-              <p className="slide-body-lg italic">“The only way to know how a complex system will behave — after you modify it — is to modify it and see how it behaves.”</p>
-              <p className="slide-caption mt-8 text-muted-foreground">— George Box, statistician</p>
+          <R at={2} step={step}>
+            <blockquote className="flex items-start gap-8 rounded-2xl bg-card p-12">
+              <div className="flex-1">
+                <p className="slide-body-lg italic">“The only way to know how a complex system will behave — after you modify it — is to modify it and see how it behaves.”</p>
+                <p className="slide-caption mt-8 text-muted-foreground">— George Box, British Statistician (1919–2013)</p>
+              </div>
+              <img
+                src="/images/george-box.jpg"
+                alt="George Box"
+                className="h-[180px] w-[210px] rounded-xl object-cover"
+              />
             </blockquote>
           </R>
         </div>
@@ -164,11 +172,10 @@ export const slides: Slide[] = [
   {
     title: "Three ways",
     steps: 4,
-    balls: [0, 1, 2, 3].map((k) => {
-      if (k === 0) return [{ x: 960, y: 640, s: 320 }, { x: 960, y: 640, s: 320, hidden: true }, { x: 960, y: 640, s: 320, hidden: true }] as BallStep;
-      const at = (i: number) => ({ x: CARD_X[Math.min(i, k - 1)]! + 170, y: 285, s: 70, hidden: i >= k });
-      return [at(0), at(1), at(2)] as BallStep;
-    }),
+    balls: [
+      [{ x: 960, y: 640, s: 320 }],
+      ...CARD_X.map((x) => [{ x: x + 170, y: 285, s: 70 }] as BallStep),
+    ],
     render: (n, step) => (
       <Frame n={n}>
         <Kicker>The reading · Three ways innovators experiment</Kicker>
@@ -274,7 +281,7 @@ export const slides: Slide[] = [
     steps: 5,
     balls: [
       [{ x: 1500, y: 800, s: 260 }],
-      ...LESSON.map((p) => [{ ...p, s: 120 }] as BallStep),
+      ...LESSON.map((p) => [{ ...p, s: 64 }] as BallStep),
     ],
     render: (n, step) => (
       <Frame n={n}>
@@ -369,17 +376,36 @@ export const slides: Slide[] = [
     steps: 4,
     balls: [
       [{ x: 1640, y: 200, s: 180 }],
-      ...PILL_X.map((x) => [{ x, y: 708, s: 50 }] as BallStep),
+      ...ACTIVITY_X.map((x) => [{ x, y: 840, s: 50 }] as BallStep),
     ],
     render: (n, step) => (
       <Frame n={n} grid>
         <div className="flex h-full flex-col justify-center">
           <Kicker>Your turn · 3 minutes with a neighbor</Kicker>
           <h2 className="slide-title mt-8 max-w-[1500px]">Pick a sport org you care about. Design one experiment you could run <span className="text-primary">next week</span> for under $100.</h2>
-          <div className="mt-14 flex gap-6">
-            {["What's your “what if?”", "What will you measure?", "What would surprise you?"].map((q, i) => (
-              <R key={q} at={i + 1} step={step}>
-                <span className="block rounded-full bg-secondary px-8 py-4 slide-body">{q}</span>
+          <div className="mt-12 grid grid-cols-3 gap-6">
+            {[
+              {
+                question: "What's your “what if?”",
+                image: "/images/lab-experiment.jpg",
+                imageAlt: "Laboratory glassware arranged for a hands-on experiment",
+              },
+              {
+                question: "What will you measure?",
+                image: "/images/analytics-dashboard.jpg",
+                imageAlt: "A dashboard displaying charts and performance metrics",
+              },
+              {
+                question: "What would surprise you?",
+                image: "/images/team-brainstorm.jpg",
+                imageAlt: "A small team discussing ideas around a table",
+              },
+            ].map(({ question, image, imageAlt }, i) => (
+              <R key={question} at={i + 1} step={step}>
+                <div className="overflow-hidden rounded-2xl border-2 border-border bg-card">
+                  <img src={image} alt={imageAlt} className="h-[220px] w-full object-cover" />
+                  <p className="slide-body px-8 py-6">{question}</p>
+                </div>
               </R>
             ))}
           </div>
