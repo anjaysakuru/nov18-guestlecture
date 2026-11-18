@@ -138,7 +138,7 @@ export const slides: Slide[] = [
     title: "Why experiment",
     steps: 3,
     balls: [
-      [{ x: 1020, y: 360, s: 150 }],
+      [{ x: 900, y: 360, s: 150 }],
       [{ x: 72, y: 710, s: 60 }],
       [{ x: 1745, y: 740, s: 56 }],
     ],
